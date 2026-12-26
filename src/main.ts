@@ -90,7 +90,7 @@ const url = (m: Mode, l = lecture) =>
 function header() {
   document.documentElement.dataset.theme = theme
   $('header').innerHTML =
-    `${button('menu', 'PanelLeft', 'Меню курса')}<a class="brand" href="#lab/${echo}"><img width="34" src="/mark.svg" alt=""/>Алго<span>Сеть</span></a>
+    `${button('menu', 'PanelLeft', 'Меню курса')}<a class="brand" href="#lab/${echo}"><img width="34" src="${import.meta.env.BASE_URL}mark.svg" alt=""/>Алго<span>Сеть</span></a>
   <div class="modes">${(
     [
       ['lab', 'Network', 'Симулятор'],
