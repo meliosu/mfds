@@ -1,0 +1,5 @@
+<svg color="#ffbf80" viewBox="0 0 40 40" fill="none" stroke="#262321" stroke-width="1.9" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+<path d="M20 13v6L9 25m11-6 11 6M10 29l10 6 10-6" stroke-width="2.5"/>
+<g id="cube"><path d="M20 1l8 4.5v9L20 19l-8-4.5v-9Z" fill="currentColor"/><path d="M12 5.5l8 4.5 8-4.5M20 10v9"/><path d="M20 10v9l8-4.5v-9" stroke="none" fill="#2222"/></g>
+<use href="#cube" x="-11" y="16" color="#b4d7f4"/><use href="#cube" x="11" y="16" color="#c5e19b"/>
+</svg>
