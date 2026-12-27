@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { parseTests } from '../src/questions'
+import { parseTests, restoreOrder, shuffleTests } from '../src/questions'
 import theory from '../src/theory'
 
 const markdown = readFileSync(new URL('../sources/tests.md', import.meta.url), 'utf8')
@@ -19,6 +19,30 @@ assert.deepEqual(
 assert.throws(() => parseTests(markdown.replace(/^\+ /m, '')))
 assert.throws(() => parseTests(markdown.replace('Взаимосвязанность', '+ Взаимосвязанность')))
 console.log('Проверено вопросов и ключей:', questions.length)
+
+const shuffled = tests.map((group) => group.slice())
+shuffleTests(shuffled, 2)
+assert.notEqual(shuffled[1][0], tests[1][0])
+assert.deepEqual(shuffled[0], tests[0])
+assert.deepEqual(shuffled.slice(2), tests.slice(2))
+const firstQuestions = shuffled.map((group) => group[0])
+shuffleTests(shuffled)
+for (const [index, group] of shuffled.entries()) {
+  assert.notEqual(group[0], firstQuestions[index])
+  assert.deepEqual(group.slice().sort((a, b) => a.sourceNumber - b.sourceNumber), tests[index])
+}
+const orders = shuffled.map((group) => group.map((q) => q.sourceNumber))
+assert.deepEqual(restoreOrder(parseTests(markdown), orders), shuffled)
+assert.deepEqual(restoreOrder(tests, [orders[0].map(() => 1)]), tests)
+
+const positions = [0, 0, 0, 0]
+for (const { lecture, answer, choiceIds } of theory) {
+  assert.deepEqual(choiceIds.slice().sort(), [0, 1, 2, 3])
+  // Saved indices from before the choices were rearranged must still grade correctly.
+  assert.equal(choiceIds[answer], lecture === 2 ? 2 : 0)
+  positions[answer]++
+}
+assert.ok(Math.max(...positions) - Math.min(...positions) <= 1)
 
 const slides = readFileSync(new URL('../sources/lectures.md', import.meta.url), 'utf8')
 for (const { lecture, notes } of theory) {

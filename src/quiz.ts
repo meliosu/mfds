@@ -1,14 +1,14 @@
 import { algorithms } from './course'
 import markdown from '../sources/tests.md?raw'
-import { parseTests, type Question } from './questions'
+import { parseTests, restoreOrder, shuffleTests, type Question } from './questions'
 import { esc } from './source'
 import { icon } from './icons'
 import { nameOf } from './types'
 
-export const tests = parseTests(markdown)
+export const tests = restoreOrder(parseTests(markdown), JSON.parse(localStorage.testOrder || '[]'))
 export const totalQuestions = tests.flat().length
 const selections: Record<string, number> = JSON.parse(localStorage.testSelections || '{}')
-const key = (lecture: number, i: number) => lecture + '.' + (i + 1)
+const key = (lecture: number, i: number) => lecture + '.' + tests[lecture - 1][i].sourceNumber
 // Only remove answers in the chosen scope. Wrong attempts can be kept for review.
 function selectedKeys(lecture?: number, includeWrong = false) {
   return tests.flatMap((group, index) => {
@@ -26,6 +26,8 @@ export function answerCount(lecture?: number, includeWrong = false) {
 export function clearTests(lecture?: number, includeWrong = false) {
   for (const id of selectedKeys(lecture, includeWrong)) delete selections[id]
   localStorage.testSelections = JSON.stringify(selections)
+  shuffleTests(tests, lecture)
+  localStorage.testOrder = JSON.stringify(tests.map((group) => group.map((q) => q.sourceNumber)))
 }
 export function choices(q: Question, selected?: number) {
   return q.choices

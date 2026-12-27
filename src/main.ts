@@ -216,7 +216,7 @@ function resetTests(repeat = false) {
     'Сбросить ответы в тестах?',
     `<div class="setting">Тесты${dropdown('scope', 'Тесты', ['Все тесты', 'Тест ' + currentLecture], repeat ? 1 : 0)}</div>
   <div class="setting">Ответы${dropdown('whichAnswers', 'Ответы', ['Только верные', 'Все ответы'], repeat || !answerCount() ? 1 : 0)}</div>
-  <p id="affected" aria-live="polite"></p><p>Прогресс симуляций и самопроверка в теории сохранятся.</p>`,
+  <p id="affected" aria-live="polite"></p><p>В выбранных тестах изменится порядок вопросов. Прогресс симуляций и самопроверка в теории сохранятся.</p>`,
     () => {
       clearTests(scope(), includeWrong())
       history.replaceState(null, '', repeat ? '#quiz/' + currentLecture + '/1' : '#quiz/' + currentLecture)
@@ -342,8 +342,9 @@ function paragraphs(text: string) {
 function reading() {
   const l = current(),
     notes = l.notes,
-    choice = answers[lecture]
+    choice = answers[lecture] === undefined ? undefined : l.choiceIds.indexOf(answers[lecture])
   const question = Number(location.hash.split('/')[2]?.match(/^question-(\d+)$/)?.[1])
+  const sourceNumber = tests[lecture - 1][question - 1]?.sourceNumber
   const parts = [
     ['terms', 'Понятия'],
     ['summary', 'Конспект'],
@@ -360,7 +361,7 @@ function reading() {
     </section>
     <section id="summary">
     ${notes.sections.map((s, i) => {
-      const review = s.questions.includes(question)
+      const review = sourceNumber !== undefined && s.questions.includes(sourceNumber)
       const id = review ? 'question-' + question : 'section-' + i
       return `<h2 id="${id}" tabindex="-1">${esc(s.heading)}<small>Сл. ${esc(s.slides)}</small></h2>
         ${paragraphs(s.text)}
@@ -389,7 +390,7 @@ function reading() {
   document.querySelectorAll<HTMLButtonElement>('.choice').forEach(
     (el, i) =>
       (el.onclick = () => {
-        answers[lecture] = i
+        answers[lecture] = l.choiceIds[i]
         localStorage.answers = JSON.stringify(answers)
         reading()
         progress()

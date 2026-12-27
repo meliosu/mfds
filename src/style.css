@@ -948,10 +948,10 @@ input[type='search'] {
   width: 100%;
   text-align: left;
 }
-.choice.right {
+button.choice.right {
   background: var(--green);
 }
-.choice.wrong {
+button.choice.wrong {
   background: var(--orange);
 }
 .reading .idea {

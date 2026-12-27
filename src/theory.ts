@@ -236,4 +236,17 @@ const lectures: {
 ]
 
 const notes = [...foundations, ...routing, ...elections]
-export default lectures.map((l) => ({ ...l, notes: notes.find((n) => n.lecture === l.lecture)! }))
+// Balance the four positions while keeping the original choice indices for saved answers.
+const answerPositions = [1, 2, 3, 0, 2, 1, 1, 3, 0, 3, 2, 0, 1, 3, 2]
+export default lectures.map((l) => {
+  const answer = answerPositions[l.lecture - 1]
+  const choiceIds = l.choices.map((_, i) => i)
+  ;[choiceIds[answer], choiceIds[l.answer]] = [choiceIds[l.answer], choiceIds[answer]]
+  return {
+    ...l,
+    choices: choiceIds.map((id) => l.choices[id]),
+    choiceIds,
+    answer,
+    notes: notes.find((n) => n.lecture === l.lecture)!,
+  }
+})
