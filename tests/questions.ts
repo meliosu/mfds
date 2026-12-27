@@ -23,6 +23,11 @@ console.log('Проверено вопросов и ключей:', questions.le
 const slides = readFileSync(new URL('../sources/lectures.md', import.meta.url), 'utf8')
 for (const { lecture, notes } of theory) {
   assert.equal(notes.lecture, lecture)
+  assert.deepEqual(
+    notes.sections.flatMap((s) => s.questions).sort((a, b) => a - b),
+    tests[lecture - 1].map((_, i) => i + 1),
+    `Каждый вопрос теста ${lecture} должен вести ровно в один раздел конспекта`,
+  )
   assert.ok(notes.terms.length >= 5 && notes.terms.every(([term, definition]) => term && definition))
   assert.ok(notes.sections.length >= 2 && notes.example.heading && notes.example.text)
   for (const section of notes.sections) {

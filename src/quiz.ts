@@ -91,7 +91,7 @@ export function quiz(
     ${unanswered < 0 ? `<strong>Результат теста — ${answerCount(lecture)} из ${group.length}.</strong>` : ''}</div>
     <footer>
     ${i > 0 ? `<a href="${href(i - 1)}">${icon('ArrowLeft')} Назад</a>` : ''}
-    <a href="#theory/${lecture}">${icon('BookOpen')} Теория</a>
+    <a href="#theory/${lecture}/question-${i + 1}">${icon('BookOpen')} Теория</a>
     <a class="selected" href="${next}">${label} ${icon('ArrowRight')}</a></footer>
     <div class="testActions">
       ${unanswered < 0 ? '<button id="again">Пройти тест заново</button>' : ''}

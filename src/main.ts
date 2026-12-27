@@ -249,9 +249,17 @@ function search() {
           const row = (href: string, title: string) =>
             `<a href="${href}"><small>${pad(l.lecture)}</small>${title}${I('ArrowRight', 15)}</a>`
           return (
-            (all ||
-            clean(JSON.stringify([l.intro, l.sections, l.notes.sections, l.notes.example])).includes(q)
+            (all || clean([l.intro, l.notes.example.heading, l.notes.example.text].join(' ')).includes(q)
               ? row(url('theory', l.lecture), 'Теория · ' + l.title)
+              : '') +
+            (q && !all
+              ? l.notes.sections
+                  .map((s, i) =>
+                    clean(s.heading + ' ' + s.text).includes(q)
+                      ? row(url('theory', l.lecture) + '/section-' + i, 'Конспект · ' + esc(s.heading))
+                      : '',
+                  )
+                  .join('')
               : '') +
             (q
               ? l.notes.terms
@@ -322,16 +330,20 @@ function route() {
   $('main').scrollTop = 0
   window.scrollTo(0, 0)
   const target = location.hash.split('/')[2]
-  if (mode === 'theory' && /^term-\d+$/.test(target)) {
-    const term = document.getElementById(target)
-    term?.scrollIntoView({ block: 'center' })
-    term?.focus({ preventScroll: true })
+  if (mode === 'theory' && /^(term|section|question)-\d+$/.test(target)) {
+    const item = document.getElementById(target)
+    item?.scrollIntoView({ block: target.startsWith('term-') ? 'center' : 'start' })
+    item?.focus({ preventScroll: true })
   }
+}
+function paragraphs(text: string) {
+  return text.split('\n').map((p) => `<p>${esc(p)}</p>`).join('')
 }
 function reading() {
   const l = current(),
     notes = l.notes,
     choice = answers[lecture]
+  const question = Number(location.hash.split('/')[2]?.match(/^question-(\d+)$/)?.[1])
   const parts = [
     ['terms', 'Понятия'],
     ['summary', 'Конспект'],
@@ -347,9 +359,15 @@ function reading() {
       <dl>${notes.terms.map(([term, definition], i) => `<div tabindex="-1" id="term-${i}"><dt>${esc(term)}</dt><dd>${esc(definition)}</dd></div>`).join('')}</dl>
     </section>
     <section id="summary">
-    ${[...l.sections, ...notes.sections].map((s) => `<h2>${esc(s.heading)}${'slides' in s ? `<small>Сл. ${esc(String(s.slides))}</small>` : ''}</h2><p>${esc(s.text)}</p>`).join('')}
+    ${notes.sections.map((s, i) => {
+      const review = s.questions.includes(question)
+      const id = review ? 'question-' + question : 'section-' + i
+      return `<h2 id="${id}" tabindex="-1">${esc(s.heading)}<small>Сл. ${esc(s.slides)}</small></h2>
+        ${paragraphs(s.text)}
+        ${review ? `<a class="review" href="${url('quiz')}/${question}">${I('ArrowLeft', 15)} Вернуться к вопросу ${question}</a>` : ''}`
+    }).join('')}
     </section>
-    <section id="example" class="idea"><strong>${I('Lightbulb')} Пример</strong><h2>${esc(notes.example.heading)}</h2><p>${esc(notes.example.text)}</p></section>
+    <section id="example" class="idea"><strong>${I('Lightbulb')} Пример</strong><h2>${esc(notes.example.heading)}</h2>${paragraphs(notes.example.text)}</section>
     <h2 id="labs">Симуляции</h2>${forLecture(lecture)
       .map(
         (item) => `<a class="jump" href="#lab/${algorithms.indexOf(item)}">${I('Play', 15)}${item.title}</a>`,
