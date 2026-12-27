@@ -34,23 +34,7 @@ const dialog = $<HTMLDialogElement>('dialog')
 const done = new Set<number>(JSON.parse(localStorage.completed || '[]'))
 const answers: Record<number, number> = JSON.parse(localStorage.answers || '{}')
 const echo = algorithms.findIndex((a) => a.title === 'Алгоритм эха')
-const names = [
-  'Введение',
-  'Модель и часы',
-  'Протоколы связи',
-  'Кратчайшие пути',
-  'Netchange и иерархии',
-  'Компактные таблицы',
-  'Буферные графы',
-  'Контроллеры буферов',
-  'Волновые алгоритмы',
-  'Семейство волн',
-  'Обходы сетей',
-  'Выборы лидера',
-  'Выборы и GHS',
-  'Алгоритм ККМ',
-  'Поиск завершения',
-]
+const names = theory.map(({ title }) => title)
 const colors = [
   '#dda964',
   '#76b2de',
