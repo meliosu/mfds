@@ -1,10 +1,15 @@
 const narrow = matchMedia('(max-width: 1050px)')
 const body = document.body
 body.classList.toggle('collapsed', localStorage.hideLectures === 'true')
+document.querySelector<HTMLButtonElement>('#dismissMenu')!.onclick = () => {
+  body.classList.remove('menu')
+  menuState()
+}
 
 export function menuState() {
   const toggle = document.querySelector<HTMLButtonElement>('#menu')!
   const visible = narrow.matches ? body.classList.contains('menu') : !body.classList.contains('collapsed')
+  document.querySelector('main')!.inert = narrow.matches && visible
   toggle.title = visible ? 'Скрыть список лекций' : 'Показать список лекций'
   toggle.setAttribute('aria-label', toggle.title)
   toggle.setAttribute('aria-expanded', String(visible))

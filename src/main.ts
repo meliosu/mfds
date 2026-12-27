@@ -100,7 +100,7 @@ function header() {
   )
     .map(([m, i, t]) => `<a href="${url(m)}" class="${mode === m ? 'selected' : ''}">${I(i)}${t}</a>`)
     .join('')}</div>
-  <button id="search">${I('Search')}<span>Поиск по курсу</span><kbd>Ctrl K</kbd></button>
+  <button id="search" aria-label="Поиск по курсу">${I('Search')}<span>Поиск по курсу</span><kbd>Ctrl K</kbd></button>
   ${button('theme', theme === 'light' ? 'Moon' : 'Sun', 'Сменить тему')}`
   menuState()
   $('#search').onclick = search
@@ -421,6 +421,21 @@ function manual(n: number) {
   stop()
   seek(n)
 }
+const portrait = matchMedia('(max-width: 680px) and (orientation: portrait)')
+const verticalGraph = () => portrait.matches && document.body.classList.contains('focus')
+function drawGraph() {
+  $('#canvas').innerHTML = diagram(net, a, frames[step], points, !step, verticalGraph())
+}
+portrait.onchange = () => {
+  if (document.body.classList.contains('focus')) drawGraph()
+}
+function focusIcon() {
+  const full = document.body.classList.contains('focus')
+  const toggle = $('#focus')
+  toggle.innerHTML = I(full ? 'Minimize2' : 'Maximize2')
+  toggle.title = full ? 'Свернуть' : 'Развернуть схему'
+  toggle.setAttribute('aria-label', toggle.title)
+}
 function seek(n: number) {
   step = Math.min(frames.length - 1, Math.max(0, n))
   const f = frames[step],
@@ -440,7 +455,7 @@ function seek(n: number) {
   $<HTMLButtonElement>('#back').disabled = !step
   $<HTMLButtonElement>('#next').disabled = last
   playIcon()
-  $('#canvas').innerHTML = diagram(net, a, f, points, !step)
+  drawGraph()
   $('#event').innerHTML =
     `<div class="eyebrow"><span class="badge">Шаг ${pad(step + 1)}</span> из ${frames.length}${last ? I('CheckCheck') : ''}</div><h2>${esc(f.title)}</h2><p>${esc(f.text)}</p>`
   highlight()
@@ -556,9 +571,12 @@ function lab() {
   }
   $('#focus').onclick = () => {
     const full = document.body.classList.toggle('focus')
-    $('#focus').innerHTML = I(full ? 'Minimize2' : 'Maximize2')
-    $('#focus').title = full ? 'Свернуть' : 'Развернуть схему'
+    focusIcon()
+    if (portrait.matches) drawGraph()
+    if (full) window.scrollTo(0, 0)
+    else $('.stage').scrollIntoView({ block: 'nearest' })
   }
+  if (document.body.classList.contains('focus')) focusIcon()
   $('#about').onclick = () =>
     modal(
       a.title,
@@ -616,8 +634,9 @@ function lab() {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
       canvas.querySelector('svg')!.getScreenCTM()!.inverse(),
     )
-    points[drag] = [Math.min(680, Math.max(60, p.x)), Math.min(294, Math.max(35, p.y))]
-    canvas.innerHTML = diagram(net, a, frames[step], points, !step)
+    const [x, y] = verticalGraph() ? [p.y, p.x] : [p.x, p.y]
+    points[drag] = [Math.min(680, Math.max(60, x)), Math.min(294, Math.max(35, y))]
+    drawGraph()
   }
   canvas.onpointerup = (e) => {
     if (drag !== undefined && Math.hypot(e.clientX - origin[0], e.clientY - origin[1]) < 4) state(drag)
@@ -770,8 +789,8 @@ window.onkeydown = (e) => {
   }
   if (e.target instanceof HTMLSelectElement) return
   if (e.code === 'Escape') {
-    document.body.classList.remove('focus')
-    if ($('#focus')) $('#focus').innerHTML = I('Maximize2')
+    if (document.body.classList.contains('focus')) $('#focus').click()
+    if (document.body.classList.contains('menu')) $('#menu').click()
   }
   if (mode !== 'lab' || e.altKey || e.metaKey || e.ctrlKey || (e.target as Element).matches('input')) return
   if (['Space', 'ArrowLeft', 'ArrowRight', 'KeyR'].includes(e.code)) {
